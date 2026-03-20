@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { Filter, X } from 'lucide-react';
+import { ThemeContext } from '../context/ThemeContext';
 
 export default function LogFilters({ onApplyFilters, onClear }) {
+  const { isDark } = useContext(ThemeContext);
   const [severity, setSeverity] = useState('');
   const [serviceName, setServiceName] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -30,22 +32,22 @@ export default function LogFilters({ onApplyFilters, onClear }) {
   const isFiltered = severity || serviceName || startDate || endDate;
 
   return (
-    <div className="bg-white rounded-lg shadow p-6 mb-6">
+    <div className={`rounded-lg border p-6 mb-6 ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-300'}`}>
       <div className="flex items-center gap-2 mb-4">
-        <Filter size={20} className="text-gray-700" />
-        <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
+        <Filter size={20} className={isDark ? 'text-gray-300' : 'text-gray-700'} />
+        <h3 className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Filters</h3>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Severity Dropdown */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
             Severity
           </label>
           <select
             value={severity}
             onChange={(e) => setSeverity(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDark ? 'border-gray-700 text-white bg-gray-700' : 'border-gray-300 text-gray-900 bg-gray-50'}`}
           >
             <option value="">All Levels</option>
             <option value="info">Info</option>
@@ -56,7 +58,7 @@ export default function LogFilters({ onApplyFilters, onClear }) {
 
         {/* Service Name Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
             Service Name
           </label>
           <input
@@ -64,33 +66,33 @@ export default function LogFilters({ onApplyFilters, onClear }) {
             value={serviceName}
             onChange={(e) => setServiceName(e.target.value)}
             placeholder="e.g., API Server"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDark ? 'border-gray-700 text-white bg-gray-700 placeholder-gray-500' : 'border-gray-300 text-gray-900 bg-white placeholder-gray-400'}`}
           />
         </div>
 
         {/* Start Date */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
             Start Date
           </label>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDark ? 'border-gray-700 text-white bg-gray-700' : 'border-gray-300 text-gray-900 bg-white'}`}
           />
         </div>
 
         {/* End Date */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
             End Date
           </label>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${isDark ? 'border-gray-700 text-white bg-gray-700' : 'border-gray-300 text-gray-900 bg-white'}`}
           />
         </div>
 
@@ -105,7 +107,7 @@ export default function LogFilters({ onApplyFilters, onClear }) {
           {isFiltered && (
             <button
               onClick={handleClearFilters}
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+              className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${isDark ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-300 text-gray-700 hover:bg-gray-400'}`}
             >
               <X size={16} />
               Clear
@@ -116,47 +118,47 @@ export default function LogFilters({ onApplyFilters, onClear }) {
 
       {/* Active Filters Display */}
       {isFiltered && (
-        <div className="mt-4 pt-4 border-t border-gray-200">
+        <div className={`mt-4 pt-4 border-t ${isDark ? 'border-gray-700' : 'border-gray-300'}`}>
           <div className="flex flex-wrap gap-2">
             {severity && (
-              <span className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+              <span className="inline-flex items-center gap-2 px-3 py-1 bg-blue-900 text-blue-300 rounded-full text-sm font-medium">
                 Severity: {severity}
                 <button
                   onClick={() => setSeverity('')}
-                  className="hover:text-blue-600"
+                  className="hover:text-blue-200"
                 >
                   <X size={14} />
                 </button>
               </span>
             )}
             {serviceName && (
-              <span className="inline-flex items-center gap-2 px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+              <span className="inline-flex items-center gap-2 px-3 py-1 bg-green-900 text-green-300 rounded-full text-sm font-medium">
                 Service: {serviceName}
                 <button
                   onClick={() => setServiceName('')}
-                  className="hover:text-green-600"
+                  className="hover:text-green-200"
                 >
                   <X size={14} />
                 </button>
               </span>
             )}
             {startDate && (
-              <span className="inline-flex items-center gap-2 px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+              <span className="inline-flex items-center gap-2 px-3 py-1 bg-purple-900 text-purple-300 rounded-full text-sm font-medium">
                 From: {startDate}
                 <button
                   onClick={() => setStartDate('')}
-                  className="hover:text-purple-600"
+                  className="hover:text-purple-200"
                 >
                   <X size={14} />
                 </button>
               </span>
             )}
             {endDate && (
-              <span className="inline-flex items-center gap-2 px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-medium">
+              <span className="inline-flex items-center gap-2 px-3 py-1 bg-orange-900 text-orange-300 rounded-full text-sm font-medium">
                 To: {endDate}
                 <button
                   onClick={() => setEndDate('')}
-                  className="hover:text-orange-600"
+                  className="hover:text-orange-200"
                 >
                   <X size={14} />
                 </button>
