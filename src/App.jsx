@@ -15,9 +15,6 @@ import {
   ChevronDown,
   X,
   Activity,
-  Zap,
-  Package,
-  Terminal,
   TrendingUp,
   TrendingDown,
 } from 'lucide-react';
@@ -33,18 +30,11 @@ function Sidebar({ isOpen, onClose, activeTab, onTabChange }) {
     { icon: Home, label: 'Overview', tabId: 'overview' },
     { icon: FileText, label: 'Logs', tabId: 'logs' },
     { icon: BarChart3, label: 'Analytics', tabId: 'analytics' },
-    { icon: AlertCircle, label: 'Alerts', badge: 3 },
-  ];
-
-  const computeItems = [
-    { icon: Zap, label: 'Services' },
-    { icon: Activity, label: 'Functions' },
-    { icon: Package, label: 'Middleware' },
+    { icon: AlertCircle, label: 'Alerts', tabId: 'alerts', badge: 3 },
   ];
 
   const settingsItems = [
-    { icon: Terminal, label: 'Terminal' },
-    { icon: Settings, label: 'Settings' },
+    { icon: Settings, label: 'Settings', tabId: 'settings' },
   ];
 
   return (
@@ -115,24 +105,6 @@ function Sidebar({ isOpen, onClose, activeTab, onTabChange }) {
             })}
           </nav>
 
-          {/* Compute Section */}
-          <div className={`px-3 py-4 border-t ${isDark ? 'border-gray-800' : 'border-gray-300'}`}>
-            <h3 className={`text-xs uppercase font-semibold px-3 mb-3 ${isDark ? 'text-gray-500' : 'text-gray-600'}`}>
-              Compute
-            </h3>
-            {computeItems.map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={idx}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg mb-1 transition-colors ${isDark ? 'text-gray-400 hover:bg-gray-800 hover:text-white' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'}`}
-                >
-                  <Icon size={18} />
-                  <span className="text-sm font-medium">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
 
           {/* Settings Section */}
           <div className={`px-3 py-4 border-t ${isDark ? 'border-gray-800' : 'border-gray-300'}`}>
@@ -144,6 +116,12 @@ function Sidebar({ isOpen, onClose, activeTab, onTabChange }) {
               return (
                 <button
                   key={idx}
+                  onClick={() => {
+                    if (item.tabId) {
+                      onTabChange(item.tabId);
+                      onClose();
+                    }
+                  }}
                   className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg mb-1 transition-colors ${isDark ? 'text-gray-400 hover:bg-gray-800 hover:text-white' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900'}`}
                 >
                   <Icon size={18} />
@@ -416,6 +394,15 @@ function App() {
     startDate: null,
     endDate: null,
   });
+  const [settings, setSettings] = useState({
+    emailAlerts: true,
+    pushNotifications: true,
+    smsAlerts: false,
+    dataRetention: '30 Days',
+  });
+  const [savedMessage, setSavedMessage] = useState(false);
+
+  const { isDark, toggleTheme } = useContext(ThemeContext);
 
   const filteredLogs = sampleLogs.filter((log) => {
     if (appliedFilters.severity && log.severity !== appliedFilters.severity)
@@ -449,13 +436,21 @@ function App() {
     { name: 'notification-service', status: 'Error', uptime: '95.50%' },
   ];
 
+  const alerts = [
+    { id: 1, severity: 'error', service: 'Payment Service', message: 'Payment processing failed - connection timeout', timestamp: '2026-03-19 10:25:30', resolved: false },
+    { id: 2, severity: 'warning', service: 'API Gateway', message: 'High latency detected - response time 2.5s', timestamp: '2026-03-19 10:24:15', resolved: false },
+    { id: 3, severity: 'error', service: 'Database', message: 'Replication lag exceeded threshold - 5.2s', timestamp: '2026-03-19 10:22:00', resolved: true },
+    { id: 4, severity: 'warning', service: 'Storage Service', message: 'Disk space running low - 92% capacity', timestamp: '2026-03-19 10:20:45', resolved: false },
+    { id: 5, severity: 'error', service: 'Load Balancer', message: 'Backend server health check failed', timestamp: '2026-03-19 10:18:30', resolved: false },
+  ];
+
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Home },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'logs', label: 'Logs', icon: FileText },
+    { id: 'alerts', label: 'Alerts', icon: AlertCircle },
+    { id: 'settings', label: 'Settings', icon: Settings },
   ];
-
-  const { isDark } = useContext(ThemeContext);
 
   return (
     <div className={`flex h-screen ${isDark ? 'bg-gray-900' : 'bg-white'}`}>
@@ -484,28 +479,9 @@ function App() {
                 {activeTab === 'overview' && 'Monitor your distributed system logs in real-time'}
                 {activeTab === 'analytics' && 'View detailed analytics and charts'}
                 {activeTab === 'logs' && 'Explore all system logs'}
+                {activeTab === 'alerts' && 'View and manage active alerts'}
+                {activeTab === 'settings' && 'Configure application settings'}
               </p>
-            </div>
-
-            {/* Tab Navigation */}
-            <div className={`flex gap-2 mb-8 border-b ${isDark ? 'border-gray-700' : 'border-gray-300'} pb-4`}>
-              {tabs.map((tab) => {
-                const TabIcon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                      activeTab === tab.id
-                        ? 'bg-blue-600 text-white'
-                        : isDark ? 'bg-gray-800 text-gray-300 hover:bg-gray-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    }`}
-                  >
-                    <TabIcon size={18} />
-                    {tab.label}
-                  </button>
-                );
-              })}
             </div>
 
             {/* Overview Tab */}
@@ -582,6 +558,171 @@ function App() {
                   onClear={handleClearFilters}
                 />
                 <LogTable logs={filteredLogs} />
+              </div>
+            )}
+
+            {/* Alerts Tab */}
+            {activeTab === 'alerts' && (
+              <div className="mb-8">
+                <div className={`rounded-lg border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-300'}`}>
+                  <div className="p-6">
+                    <h2 className={`text-lg font-semibold mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                      Active Alerts ({alerts.filter(a => !a.resolved).length})
+                    </h2>
+                    <div className="space-y-3">
+                      {alerts.map((alert) => {
+                        const severityColors = {
+                          error: 'border-l-4 border-red-500',
+                          warning: 'border-l-4 border-yellow-500',
+                        };
+                        const severityBgColors = {
+                          error: isDark ? 'bg-red-900/20' : 'bg-red-50',
+                          warning: isDark ? 'bg-yellow-900/20' : 'bg-yellow-50',
+                        };
+                        const severityTextColors = {
+                          error: 'text-red-400',
+                          warning: 'text-yellow-400',
+                        };
+                        return (
+                          <div
+                            key={alert.id}
+                            className={`p-4 rounded-lg ${severityColors[alert.severity]} ${severityBgColors[alert.severity]} ${alert.resolved ? 'opacity-50' : ''}`}
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <AlertTriangle className={severityTextColors[alert.severity]} size={16} />
+                                  <span className={`text-sm font-semibold uppercase tracking-wide ${
+                                    alert.severity === 'error' 
+                                      ? isDark ? 'text-red-400' : 'text-red-600'
+                                      : isDark ? 'text-yellow-400' : 'text-yellow-600'
+                                  }`}>
+                                    {alert.severity}
+                                  </span>
+                                  {alert.resolved && (
+                                    <span className={`text-xs font-medium px-2 py-1 rounded ${isDark ? 'bg-green-900 text-green-300' : 'bg-green-100 text-green-700'}`}>
+                                      RESOLVED
+                                    </span>
+                                  )}
+                                </div>
+                                <p className={`font-medium mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>{alert.message}</p>
+                                <div className="flex items-center gap-4 text-xs">
+                                  <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>Service: {alert.service}</span>
+                                  <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>{alert.timestamp}</span>
+                                </div>
+                              </div>
+                              {!alert.resolved && (
+                                <button className="ml-4 px-3 py-1 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                                  Resolve
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Settings Tab */}
+            {activeTab === 'settings' && (
+              <div className={`max-w-2xl`}>
+                <div className={`rounded-lg p-6 border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-300'}`}>
+                  <h2 className={`text-lg font-semibold mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>Settings</h2>
+                  
+                  {/* Theme Settings */}
+                  <div className={`mb-6 pb-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-300'}`}>
+                    <h3 className={`text-sm font-semibold mb-3 uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Appearance</h3>
+                    <div className="flex items-center justify-between">
+                      <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Dark Mode</span>
+                      <button 
+                        onClick={toggleTheme}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                          isDark ? 'bg-blue-600' : 'bg-gray-300'
+                        }`}
+                      >
+                        <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                          isDark ? 'translate-x-6' : 'translate-x-1'
+                        }`} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Notification Settings */}
+                  <div className={`mb-6 pb-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-300'}`}>
+                    <h3 className={`text-sm font-semibold mb-3 uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Notifications</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Email Alerts</span>
+                        <input 
+                          type="checkbox" 
+                          checked={settings.emailAlerts}
+                          onChange={(e) => setSettings({...settings, emailAlerts: e.target.checked})}
+                          className="w-4 h-4 rounded cursor-pointer" 
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>Push Notifications</span>
+                        <input 
+                          type="checkbox" 
+                          checked={settings.pushNotifications}
+                          onChange={(e) => setSettings({...settings, pushNotifications: e.target.checked})}
+                          className="w-4 h-4 rounded cursor-pointer" 
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>SMS Alerts</span>
+                        <input 
+                          type="checkbox" 
+                          checked={settings.smsAlerts}
+                          onChange={(e) => setSettings({...settings, smsAlerts: e.target.checked})}
+                          className="w-4 h-4 rounded cursor-pointer" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Log Retention */}
+                  <div className={`mb-6 pb-6 border-b ${isDark ? 'border-gray-700' : 'border-gray-300'}`}>
+                    <h3 className={`text-sm font-semibold mb-3 uppercase tracking-wide ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Data Retention</h3>
+                    <div className="flex items-center gap-3">
+                      <select 
+                        value={settings.dataRetention}
+                        onChange={(e) => setSettings({...settings, dataRetention: e.target.value})}
+                        className={`px-3 py-2 rounded-lg text-sm border cursor-pointer ${
+                          isDark 
+                            ? 'bg-gray-700 border-gray-600 text-white' 
+                            : 'bg-white border-gray-300 text-gray-900'
+                        }`}
+                      >
+                        <option>7 Days</option>
+                        <option>30 Days</option>
+                        <option>90 Days</option>
+                        <option>1 Year</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Save Button */}
+                  <div className="flex items-center gap-3">
+                    <button 
+                      onClick={() => {
+                        setSavedMessage(true);
+                        setTimeout(() => setSavedMessage(false), 2000);
+                      }}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                    >
+                      Save Changes
+                    </button>
+                    {savedMessage && (
+                      <span className={`text-sm font-medium ${isDark ? 'text-green-400' : 'text-green-600'}`}>
+                        ✓ Settings saved successfully
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
           </div>
