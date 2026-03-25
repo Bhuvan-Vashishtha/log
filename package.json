@@ -1,0 +1,31 @@
+{
+  "name": "log-pipeline",
+  "version": "1.0.0",
+  "description": "A logging pipeline that processes logs from multiple services using Unix pipes, stores in MongoDB, and provides an Express dashboard with tenant isolation.",
+  "main": "src/index.js",
+  "bin": {
+    "log-parser": "bin/log-parser.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "cli": "node bin/log-parser.js",
+    "test": "jest"
+  },
+  "keywords": ["logging", "pipeline", "mongodb", "express", "streams", "multi-tenant"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^7.5.0",
+    "commander": "^11.0.0",
+    "socket.io": "^4.7.2",
+    "ejs": "^3.1.9",
+    "multer": "^1.4.5-lts.1",
+    "winston": "^3.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "jest": "^29.6.4"
+  }
+}
